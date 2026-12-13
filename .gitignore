@@ -1,0 +1,6 @@
+.lake/
+build/
+.atf_flow/
+*.olean
+*.ilean
+*.c
