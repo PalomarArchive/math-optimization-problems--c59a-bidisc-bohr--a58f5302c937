@@ -1,0 +1,24 @@
+Bidisc Bohr Radius Lower Bound (C_59, entry 59a)
+Copyright (c) 2026 G. Du
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Interface Attribution (Apache License, Version 2.0):
+
+The six Lean interface definitions (`unitBidisc`, `IsSchur`,
+`HasBidiscCoefficients`, `finiteMajorant`, `IsBohrAdmissible`, `bohrRadius`)
+in `lower-bound-lean/Challenge.lean` and `lower-bound-lean/BidiscBohr/Defs.lean`
+follow the formulation of Shivam Patel:
+
+  Shivam Patel,
+  "bidisc-bohr-certificate" (`certificate/EndToEnd.lean`, lines 25-52),
+  https://github.com/Shivamshaiv/bidisc-bohr-certificate/tree/27464dce16c7fe41733befe32e672cff87139b6f
+  licensed under the Apache License, Version 2.0.
+
+Modifications made in this repository:
+  - Adapted those six interface definitions to Lean 4.36.0 (`module` /
+    `@[expose] public section`) for interoperability across `teorth/optimizationproblems`
+    entry `59a`.
+  - Extended `lower-bound-lean/BidiscBohr/Defs.lean` with original lower-bound
+    lemmas (such as `bddAbove_admissibleSet`) and developed all remaining proof
+    and degree-12 certificate modules independently.

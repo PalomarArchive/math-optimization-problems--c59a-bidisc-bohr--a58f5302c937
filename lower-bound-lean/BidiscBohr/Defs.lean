@@ -1,5 +1,13 @@
 module
 
+/-
+The six shared interface definitions (`unitBidisc`, `IsSchur`, `HasBidiscCoefficients`,
+`finiteMajorant`, `IsBohrAdmissible`, `bohrRadius`) follow Shivam Patel's formulation in
+`Shivamshaiv/bidisc-bohr-certificate` (commit 27464dce, Apache License, Version 2.0).
+Modified and extended with lower-bound lemmas by G. Du, 2026, for Lean 4.36.0;
+see NOTICE and LICENSE.
+-/
+
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Analytic.Constructions
 public import Mathlib.Analysis.Analytic.Linear

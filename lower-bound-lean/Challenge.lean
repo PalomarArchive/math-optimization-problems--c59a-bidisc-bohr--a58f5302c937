@@ -1,5 +1,12 @@
 module
 
+/-
+The six shared interface definitions (`unitBidisc`, `IsSchur`, `HasBidiscCoefficients`,
+`finiteMajorant`, `IsBohrAdmissible`, `bohrRadius`) follow Shivam Patel's formulation in
+`Shivamshaiv/bidisc-bohr-certificate` (commit 27464dce, Apache License, Version 2.0).
+Modified and adapted by G. Du, 2026, for Lean 4.36.0; see NOTICE and LICENSE.
+-/
+
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
@@ -8,9 +15,8 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # Bidisc Bohr Radius (`C_59`, entry `59a`): Lower-Bound Challenge
 
-Comparator specification for the Bohr radius `K_2` of the open unit bidisc `𝔻²`
-following `teorth/optimizationproblems` entry `59a`. The target is to prove that
-`2101 / 6938` is Bohr-admissible and bounds `bohrRadius` from below.
+Comparator specification for `teorth/optimizationproblems` entry `59a` (the Bohr
+radius `K_2` of the open unit bidisc `𝔻²`).
 -/
 
 @[expose] public section

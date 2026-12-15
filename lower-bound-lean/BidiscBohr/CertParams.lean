@@ -265,4 +265,334 @@ def checkGlobalAssembly (Lcols : List Nat)
   checkGlobalAssemblyRows Lcols (packW76 totSAB) (packW76 sL)
     ResPos ResNeg Z0u (extractShift0Mat Z0u) totPosRows Lu totSAB sL
 
+def splitHeads : List (List Nat) → List Nat × List (List Nat)
+  | [] => ([], [])
+  | (x :: xs) :: rs =>
+    let p := splitHeads rs
+    (x :: p.1, xs :: p.2)
+  | [] :: rs => splitHeads rs
+
+def checkSymMat : Nat → List (List Nat) → Bool
+  | 0, [] => true
+  | n + 1, (_ :: r) :: rs =>
+    let p := splitHeads rs
+    if eqNatList r p.1 then checkSymMat n p.2 else false
+  | _, _ => false
+
+theorem eqNatList_eq_init : ∀ {xs ys : List Nat}, eqNatList xs ys = true → xs = ys
+  | [], [], _ => rfl
+  | x :: xr, y :: yr, h => by
+    unfold eqNatList at h
+    split at h
+    · rename_i heq
+      have hxy : x = y := Nat.eq_of_beq_eq_true heq
+      rw [hxy, eqNatList_eq_init h]
+    · cases h
+  | [], _ :: _, h => by cases h
+  | _ :: _, [], h => by cases h
+
+private theorem splitHeads_spec :
+    ∀ (rs : List (List Nat)) (m : Nat),
+      (∀ u, u ∈ rs → u.length = m + 1) →
+      (splitHeads rs).1.length = rs.length ∧
+      (splitHeads rs).2.length = rs.length ∧
+      (∀ u, u ∈ (splitHeads rs).2 → u.length = m) ∧
+      (∀ j, j < rs.length → (splitHeads rs).1.getD j 0 = (rs.getD j []).getD 0 0) ∧
+      (∀ j k, j < rs.length → ((splitHeads rs).2.getD j []).getD k 0 = (rs.getD j []).getD (k + 1) 0)
+  | [], _, _ => by
+    refine ⟨rfl, rfl, ?_, ?_, ?_⟩
+    · intro u hu; cases hu
+    · intro j hj; cases hj
+    · intro j k hj; cases hj
+  | u :: rs, m, hall => by
+    have hu : u.length = m + 1 := hall u (List.Mem.head rs)
+    cases u with
+    | nil => cases hu
+    | cons x xs =>
+      have hxs : xs.length = m := Nat.succ.inj hu
+      have ih := splitHeads_spec rs m (fun v hv => hall v (List.Mem.tail _ hv))
+      rcases ih with ⟨h1, h2, h3, h4, h5⟩
+      unfold splitHeads
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · exact congrArg Nat.succ h1
+      · exact congrArg Nat.succ h2
+      · intro v hv
+        cases hv with
+        | head => exact hxs
+        | tail _ hv' => exact h3 v hv'
+      · intro j hj
+        cases j with
+        | zero => rfl
+        | succ j' => exact h4 j' (Nat.lt_of_succ_lt_succ hj)
+      · intro j k hj
+        cases j with
+        | zero => rfl
+        | succ j' => exact h5 j' k (Nat.lt_of_succ_lt_succ hj)
+
+private theorem checkSymMat_sym :
+    ∀ (n : Nat) (M : List (List Nat)),
+      M.length = n → (∀ u, u ∈ M → u.length = n) →
+      checkSymMat n M = true →
+      ∀ i j, i < n → j < n → (M.getD i []).getD j 0 = (M.getD j []).getD i 0
+  | 0, [], _, _, _, i, _, hi, _ => absurd hi (Nat.not_lt_zero i)
+  | 0, _ :: _, hlen, _, _, _, _, _, _ => by cases hlen
+  | n + 1, [], hlen, _, _, _, _, _, _ => by cases hlen
+  | n + 1, row :: rs, hlen, hall, hsym, i, j, hi, hj => by
+    have hrow : row.length = n + 1 := hall row (List.Mem.head rs)
+    cases row with
+    | nil => cases hrow
+    | cons d r =>
+      have hrlen : rs.length = n := Nat.succ.inj hlen
+      have hsp := splitHeads_spec rs n (fun v hv => hall v (List.Mem.tail _ hv))
+      rcases hsp with ⟨_, h2, h3, h4, h5⟩
+      unfold checkSymMat at hsym
+      dsimp only at hsym
+      split at hsym
+      · rename_i heq
+        have hr_eq : r = (splitHeads rs).1 := eqNatList_eq_init heq
+        have ih := checkSymMat_sym n (splitHeads rs).2 (by rw [h2, hrlen]) h3 hsym
+        cases i with
+        | zero =>
+          cases j with
+          | zero => rfl
+          | succ j' =>
+            have hj' : j' < rs.length := by rw [hrlen]; exact Nat.lt_of_succ_lt_succ hj
+            change r.getD j' 0 = (rs.getD j' []).getD 0 0
+            rw [hr_eq]
+            exact h4 j' hj'
+        | succ i' =>
+          cases j with
+          | zero =>
+            have hi' : i' < rs.length := by rw [hrlen]; exact Nat.lt_of_succ_lt_succ hi
+            change (rs.getD i' []).getD 0 0 = r.getD i' 0
+            rw [hr_eq]
+            exact (h4 i' hi').symm
+          | succ j' =>
+            have hi' : i' < n := Nat.lt_of_succ_lt_succ hi
+            have hj' : j' < n := Nat.lt_of_succ_lt_succ hj
+            change (rs.getD i' []).getD (j' + 1) 0 = (rs.getD j' []).getD (i' + 1) 0
+            rw [← h5 i' j' (by rw [hrlen]; exact hi'), ← h5 j' i' (by rw [hrlen]; exact hj')]
+            exact ih i' j' hi' hj'
+      · cases hsym
+
+private theorem checkAllLtLen_len :
+    ∀ (M n : Nat) (row : List Nat), checkAllLtLen M n row = true → row.length = n
+  | _, 0, [], _ => rfl
+  | M, n + 1, x :: xr, h => by
+    unfold checkAllLtLen at h
+    split at h
+    · exact congrArg Nat.succ (checkAllLtLen_len M n xr h)
+    · cases h
+  | _, 0, _ :: _, h => by cases h
+  | _, _ + 1, [], h => by cases h
+
+private theorem checkZ0RowsLt_dims :
+    ∀ (n : Nat) (M : List (List Nat)), checkZ0RowsLt n M = true →
+      M.length = n ∧ (∀ u, u ∈ M → u.length = certN)
+  | 0, [], _ => ⟨rfl, fun _ hu => nomatch hu⟩
+  | n + 1, row :: rs, h => by
+    unfold checkZ0RowsLt at h
+    split at h
+    · rename_i hrow
+      have ih := checkZ0RowsLt_dims n rs h
+      refine ⟨congrArg Nat.succ ih.1, ?_⟩
+      intro u hu
+      cases hu with
+      | head => exact checkAllLtLen_len certM63 certN row hrow
+      | tail _ hu' => exact ih.2 u hu'
+    · cases h
+  | 0, _ :: _, h => by cases h
+  | _ + 1, [], h => by cases h
+
+private theorem getD_drop_zero {α : Type} :
+    ∀ (j : Nat) (xs : List α) (d : α), (xs.drop j).getD 0 d = xs.getD j d
+  | 0, _, _ => rfl
+  | j + 1, [], d => by simp [List.drop, List.getD]
+  | j + 1, _ :: xs, d => getD_drop_zero j xs d
+
+private theorem checkZ0SymCol_of_sym (M : List (List Nat)) (i : Nat)
+    (hsym : ∀ j, j < certN → (M.getD i []).getD j 0 = (M.getD j []).getD i 0)
+    (hrow : (M.getD i []).length = certN) :
+    ∀ (rem j : Nat), j + rem = certN →
+      checkZ0SymCol M i rem j ((M.getD i []).drop j) = true
+  | 0, j, hsum => by
+    have hdrop : (M.getD i []).drop j = [] := List.drop_eq_nil_of_le (by omega)
+    rw [hdrop]; rfl
+  | rem + 1, j, hsum => by
+    have hj : j < (M.getD i []).length := by omega
+    have hne : (M.getD i []).drop j ≠ [] := by
+      intro hnil
+      have hle : (M.getD i []).length ≤ j := List.drop_eq_nil_iff.mp hnil
+      omega
+    cases hcons : (M.getD i []).drop j with
+    | nil => exact absurd hcons hne
+    | cons x xr =>
+      have hx : x = (M.getD i []).getD j 0 := by
+        have h0 := congrArg (fun l => l.getD 0 0) hcons
+        rw [getD_drop_zero] at h0
+        exact h0.symm
+      have hxr : xr = (M.getD i []).drop (j + 1) := by
+        have htail := congrArg List.tail hcons
+        simp only [List.tail_cons, List.tail_drop] at htail
+        exact htail.symm
+      unfold checkZ0SymCol
+      have heq : (x == (M.getD j []).getD i 0) = true := by
+        rw [hx, hsym j (by omega)]
+        exact Nat.beq_refl _
+      rw [heq]
+      simp only [↓reduceIte, hxr]
+      exact checkZ0SymCol_of_sym M i hsym hrow rem (j + 1) (by omega)
+
+private theorem getD_mem_of_lt {α : Type} :
+    ∀ (i : Nat) (xs : List α) (d : α), i < xs.length → xs.getD i d ∈ xs
+  | 0, _ :: _, _, _ => List.Mem.head _
+  | i + 1, _ :: xs, d, h => List.Mem.tail _ (getD_mem_of_lt i xs d (Nat.lt_of_succ_lt_succ h))
+
+private theorem checkZ0SymRows_of_sym (M : List (List Nat))
+    (hlen : M.length = certN) (hall : ∀ u, u ∈ M → u.length = certN)
+    (hsym : ∀ i j, i < certN → j < certN → (M.getD i []).getD j 0 = (M.getD j []).getD i 0) :
+    ∀ (rem i : Nat), i + rem = certN →
+      checkZ0SymRows M rem i (M.drop i) = true
+  | 0, i, hsum => by
+    have hdrop : M.drop i = [] := List.drop_eq_nil_of_le (by omega)
+    rw [hdrop]; rfl
+  | rem + 1, i, hsum => by
+    have hi : i < M.length := by omega
+    have hne : M.drop i ≠ [] := by
+      intro hnil
+      have hle : M.length ≤ i := List.drop_eq_nil_iff.mp hnil
+      omega
+    cases hcons : M.drop i with
+    | nil => exact absurd hcons hne
+    | cons row rs =>
+      have hrow_eq : row = M.getD i [] := by
+        have h0 := congrArg (fun l => l.getD 0 []) hcons
+        rw [getD_drop_zero] at h0
+        exact h0.symm
+      have hrs_eq : rs = M.drop (i + 1) := by
+        have htail := congrArg List.tail hcons
+        simp only [List.tail_cons, List.tail_drop] at htail
+        exact htail.symm
+      unfold checkZ0SymRows
+      have hrow_len : (M.getD i []).length = certN := hall (M.getD i []) (getD_mem_of_lt i M [] hi)
+      have hcol : checkZ0SymCol M i certN 0 row = true := by
+        rw [hrow_eq]
+        exact checkZ0SymCol_of_sym M i (fun j hj => hsym i j (by omega) hj) hrow_len certN 0 rfl
+      rw [hcol]
+      simp only [↓reduceIte, hrs_eq]
+      exact checkZ0SymRows_of_sym M hlen hall hsym rem (i + 1) (by omega)
+
+theorem checkZ0SymRows_of_checkSymMat (M : List (List Nat))
+    (hdims : checkZ0RowsLt certN M = true)
+    (hsym : checkSymMat certN M = true) :
+    checkZ0SymRows M certN 0 M = true := by
+  have hd := checkZ0RowsLt_dims certN M hdims
+  have hs := checkSymMat_sym certN M hd.1 hd.2 hsym
+  exact checkZ0SymRows_of_sym M hd.1 hd.2 hs certN 0 (Nat.zero_add certN)
+
+theorem checkZ0Mat_of_parts (Z0u : List (List Nat))
+    (h0 : (match Z0u with | r :: _ => checkZ0Row0 r | [] => false) = true)
+    (hlt : checkZ0RowsLt certN Z0u = true)
+    (hsw : eqMatNat (swapMat91 Z0u) Z0u = true)
+    (hsym : checkSymMat certN Z0u = true) :
+    checkZ0Mat Z0u = true := by
+  cases Z0u with
+  | nil => cases h0
+  | cons row0 rs =>
+    have hsym' := checkZ0SymRows_of_checkSymMat (row0 :: rs) hlt hsym
+    unfold checkZ0Mat
+    simp only [h0, hlt, hsw, hsym', Bool.and_self]
+
+theorem checkCubeABRows_append (R : Nat) (Bcols : List Nat) (sumBPacked : Nat) :
+    ∀ (a1 a2 : List (List Nat)) (s1 s2 : List Nat)
+      (ep1 ep2 em1 em2 h1 h2 hs1 hs2 : List (List Nat)),
+      checkCubeABRows R Bcols sumBPacked a1 s1 ep1 em1 h1 hs1 = true →
+      checkCubeABRows R Bcols sumBPacked a2 s2 ep2 em2 h2 hs2 = true →
+      checkCubeABRows R Bcols sumBPacked (a1 ++ a2) (s1 ++ s2) (ep1 ++ ep2) (em1 ++ em2) (h1 ++ h2) (hs1 ++ hs2) = true
+  | [], a2, [], s2, [], ep2, [], em2, [], h2, [], hs2, _, h_2 => h_2
+  | a :: ar, a2, s :: sr, s2, ep :: epr, ep2, em :: emr, em2, h :: hr, h2, hs :: hsr, hs2, h_1, h_2 => by
+    simp only [List.cons_append, checkCubeABRows] at h_1 ⊢
+    split at h_1
+    · rename_i heq
+      simp only [heq, ↓reduceIte]
+      exact checkCubeABRows_append R Bcols sumBPacked ar a2 sr s2 epr ep2 emr em2 hr h2 hsr hs2 h_1 h_2
+    · cases h_1
+  | [], _, _ :: _, _, _, _, _, _, _, _, _, _, h_1, _ => by cases h_1
+  | [], _, [], _, _ :: _, _, _, _, _, _, _, _, h_1, _ => by cases h_1
+  | [], _, [], _, [], _, _ :: _, _, _, _, _, _, h_1, _ => by cases h_1
+  | [], _, [], _, [], _, [], _, _ :: _, _, _, _, h_1, _ => by cases h_1
+  | [], _, [], _, [], _, [], _, [], _, _ :: _, _, h_1, _ => by cases h_1
+  | _ :: _, _, [], _, _, _, _, _, _, _, _, _, h_1, _ => by cases h_1
+  | _ :: _, _, _ :: _, _, [], _, _, _, _, _, _, _, h_1, _ => by cases h_1
+  | _ :: _, _, _ :: _, _, _ :: _, _, [], _, _, _, _, _, h_1, _ => by cases h_1
+  | _ :: _, _, _ :: _, _, _ :: _, _, _ :: _, _, [], _, _, _, h_1, _ => by cases h_1
+  | _ :: _, _, _ :: _, _, _ :: _, _, _ :: _, _, _ :: _, _, [], _, h_1, _ => by cases h_1
+
+theorem checkCubeABRows_split (R : Nat) (Bcols : List Nat) (sumBPacked : Nat)
+    (a : List (List Nat)) (s : List Nat) (ep em h hs : List (List Nat)) (m : Nat)
+    (ha : checkCubeABRows R Bcols sumBPacked (a.take m) (s.take m) (ep.take m) (em.take m) (h.take m) (hs.take m) = true)
+    (hb : checkCubeABRows R Bcols sumBPacked (a.drop m) (s.drop m) (ep.drop m) (em.drop m) (h.drop m) (hs.drop m) = true) :
+    checkCubeABRows R Bcols sumBPacked a s ep em h hs = true := by
+  have hc := checkCubeABRows_append R Bcols sumBPacked _ _ _ _ _ _ _ _ _ _ _ _ ha hb
+  rw [List.take_append_drop, List.take_append_drop, List.take_append_drop,
+      List.take_append_drop, List.take_append_drop, List.take_append_drop] at hc
+  exact hc
+
+def u4 (x : Nat) (tl : List Nat) : List Nat :=
+  (x % 0x100000000) ::
+  ((x / 0x100000000) % 0x100000000) ::
+  ((x / 0x10000000000000000) % 0x100000000) ::
+  (x / 0x1000000000000000000000000) :: tl
+
+def u4_2 (x : Nat) (tl : List Nat) : List Nat :=
+  (x % 0x100000000) :: (x / 0x100000000) :: tl
+
+def u4_3 (x : Nat) (tl : List Nat) : List Nat :=
+  (x % 0x100000000) :: ((x / 0x100000000) % 0x100000000) :: (x / 0x10000000000000000) :: tl
+
+def u8 (x : Nat) (tl : List Nat) : List Nat :=
+  u4 (x % 0x100000000000000000000000000000000)
+    (u4 (x / 0x100000000000000000000000000000000) tl)
+
+def u2_64 (x : Nat) (tl : List Nat) : List Nat :=
+  (x % 0x10000000000000000) :: (x / 0x10000000000000000) :: tl
+
+def u4_64 (x : Nat) (tl : List Nat) : List Nat :=
+  (x % 0x10000000000000000) ::
+  ((x / 0x10000000000000000) % 0x10000000000000000) ::
+  ((x / 0x100000000000000000000000000000000) % 0x10000000000000000) ::
+  (x / 0x1000000000000000000000000000000000000000000000000) :: tl
+
+def u8_64 (x : Nat) (tl : List Nat) : List Nat :=
+  u4_64 (x % 0x10000000000000000000000000000000000000000000000000000000000000000)
+    (u4_64 (x / 0x10000000000000000000000000000000000000000000000000000000000000000) tl)
+
+def CubeCoreValid (k R : Nat) (Au Bu : List (List Nat)) (sA sB Acols Bcols : List Nat)
+    (Hu Epos Eneg : List (List Nat)) (dP dQ : List Nat) : Prop :=
+  R ≤ 91 ∧
+  checkMatRowsBound R certM30 certN Au sA = true ∧
+  checkMatRowsBound R certM30 certN Bu sB = true ∧
+  eqNatList (packColsFromRows R Au) Acols = true ∧
+  eqNatList (packColsFromRows R Bu) Bcols = true ∧
+  checkCubeErrNorms k dP dQ Epos Eneg = true ∧
+  checkCubeABRows R Bcols (packW76 sB) Au sA Epos Eneg Hu (extractShift0Mat Hu) = true
+
+def PairShardValid (k sk : Nat) (shPos shSAB : List Nat) : Prop :=
+  ∃ R1 Au1 Bu1 sA1 sB1 Ac1 Bc1 Hu1 Ep1 En1 dP1 dQ1
+    R2 Au2 Bu2 sA2 sB2 Ac2 Bc2 Ep2 En2 dP2 dQ2,
+    CubeCoreValid k R1 Au1 Bu1 sA1 sB1 Ac1 Bc1 Hu1 Ep1 En1 dP1 dQ1 ∧
+    checkHMat k (cubeRHalfList.getD k 0) Hu1 = true ∧
+    CubeCoreValid sk R2 Au2 Bu2 sA2 sB2 Ac2 Bc2 (swapMat91 Hu1) Ep2 En2 dP2 dQ2 ∧
+    eqNatList (zipAddNat (cubePosRows R1 Ac1 Bc1 Au1 Bu1 dP1 dQ1)
+                         (cubePosRows R2 Ac2 Bc2 Au2 Bu2 dP2 dQ2)) shPos = true ∧
+    eqNatList (zipAddNat (zipAddNat sA1 sB1) (zipAddNat sA2 sB2)) shSAB = true
+
+def SelfShardValid (k : Nat) (shPos shSAB : List Nat) : Prop :=
+  ∃ R Au Bu sA sB Ac Bc Hu Ep En dP dQ,
+    CubeCoreValid k R Au Bu sA sB Ac Bc Hu Ep En dP dQ ∧
+    checkHMat k (cubeRHalfList.getD k 0) Hu = true ∧
+    eqMatNat (swapMat91 Hu) Hu = true ∧
+    eqNatList (cubePosRows R Ac Bc Au Bu dP dQ) shPos = true ∧
+    eqNatList (zipAddNat sA sB) shSAB = true
+
 end Optim.BohrRadius
