@@ -6,14 +6,11 @@ public import Mathlib.Analysis.Normed.Group.InfiniteSum
 public import Mathlib.Basic.Real.Basic
 
 /-!
-# Certified Lower Bound for the Bidisc Bohr Radius (`C_59a`)
+# Bidisc Bohr Radius (`C_59`, entry `59a`): Lower-Bound Challenge
 
-Challenge specification for `teorth/optimizationproblems` constant `59a` (the Bohr
-radius `K_2` of the open unit bidisc `𝔻²`). Defines `unitBidisc`, `IsSchur`,
-`HasBidiscCoefficients`, `finiteMajorant`, `IsBohrAdmissible`, and `bohrRadius`
-matching the standard `Optim.BohrRadius` formulation, and states the unconditional
-lower bound `2101 / 6938 ≤ bohrRadius` together with boundedness above of the
-admissible radius set and universal admissibility `IsBohrAdmissible (2101 / 6938)`.
+Comparator specification for the Bohr radius `K_2` of the open unit bidisc `𝔻²`
+following `teorth/optimizationproblems` entry `59a`. The target is to prove that
+`2101 / 6938` is Bohr-admissible and bounds `bohrRadius` from below.
 -/
 
 @[expose] public section
@@ -37,14 +34,14 @@ def HasBidiscCoefficients (f : ℂ × ℂ → ℂ)
       HasSum (fun i : ℕ × ℕ =>
         coeff i.1 i.2 * z ^ i.1 * w ^ i.2) (f (z, w))
 
-/-- Finite rectangular partial sum of the absolute Bohr majorant at `radius`. -/
+/-- Finite square partial sum of the absolute Bohr majorant at `radius`. -/
 noncomputable def finiteMajorant
     (coeff : ℕ → ℕ → ℂ) (radius : ℝ) (N : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (N + 1),
     ∑ k ∈ Finset.range (N + 1),
       ‖coeff j k‖ * radius ^ (j + k)
 
-/-- Universal Bohr admissibility of a radius `radius` over all Schur functions on `𝔻²`. -/
+/-- Bohr inequality at `radius` for every Schur function with the specified local expansion. -/
 def IsBohrAdmissible (radius : ℝ) : Prop :=
   ∀ (f : ℂ × ℂ → ℂ) (coeff : ℕ → ℕ → ℂ),
     IsSchur f → HasBidiscCoefficients f coeff →
@@ -54,9 +51,8 @@ def IsBohrAdmissible (radius : ℝ) : Prop :=
 noncomputable def bohrRadius : ℝ :=
   sSup (insert 0 {radius : ℝ | 0 < radius ∧ IsBohrAdmissible radius})
 
-/-- Unconditional lower bound `K_2 ≥ 2101 / 6938 = 0.30282502162...` for the
-bidisc Bohr radius `C_59a`, together with `BddAbove` of the admissible set and
-universal Bohr admissibility `IsBohrAdmissible (2101 / 6938)`. -/
+/-- Target bound: the admissible radius set is bounded above, `2101 / 6938` is admissible,
+and `2101 / 6938 ≤ bohrRadius`. -/
 theorem c59a_bidisc_bohr_lower_bound :
     BddAbove (insert 0 {radius : ℝ | 0 < radius ∧ IsBohrAdmissible radius}) ∧
     IsBohrAdmissible ((2101 : ℝ) / 6938) ∧

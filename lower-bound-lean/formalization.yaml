@@ -2,29 +2,17 @@
 version: "v0.4"
 
 project:
-  name: "Unconditional Degree-12 Agler-SDP Lower Bound 2101/6938 for the Bidisc Bohr Radius"
+  name: "A Degree-12 Matrix-Cube Lower Bound for the Bidisc Bohr Radius"
   description: >-
-    Self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization establishing the
-    unconditional lower bound 2101/6938 <= bohrRadius (0.3028250216...,
-    improving both the unstarred degree-5 bound 0.3024 [AF2026] and the starred
-    degree-10 bound 4192/13843* [Kir2026]) for the bidisc Bohr radius K_2
-    (teorth/optimizationproblems constant 59a). The main theorem
-    Optim.BohrRadius.c59a_bidisc_bohr_lower_bound simultaneously proves
-    BddAbove of the admissible radius set, universal Bohr admissibility
-    IsBohrAdmissible (2101 / 6938) over all holomorphic Schur functions on the
-    open unit bidisc D^2, and (2101 : R) / 6938 <= bohrRadius. Formalizes in
-    Lean 4.36.0 the Schur-to-Herglotz reduction, discrete Parseval and
-    Newman's 2*sqrt(n) homogeneous slice l_1 bound, finite-dimensional
-    commuting-contraction Ando inequality and real-part positivity argument
-    yielding a finite-dimensional matrix-cube dual inequality for degree-12
-    coefficient truncations (motivated by the bidisc Agler-Herglotz framework
-    of Knese 2009 without formalizing an Agler kernel existence theorem), exact
-    Newman tail bound <= 18928376164 / 10^16, and a sharded
-    22-shard base-2^76 Kronecker-packed integer certificate of 88 coupled
-    91x91 degree-12 matrix-cube blocks (41 swap pairs + 6 self-swap blocks)
-    plus strictly diagonally dominant global residual verified inside the
-    Lean 4.36.0 kernel via decide +kernel, using only standard axioms
-    [propext, Classical.choice, Quot.sound].
+    We prove in Lean 4 that the Bohr radius of the open unit bidisc satisfies
+    K_2 >= 2101/6938 = 0.3028250216... (teorth/optimizationproblems entry 59a,
+    denoted C_59), improving the degree-10 bound 4192/13843* by ~4.89e-7.
+    The proof combines an Andô-type real-part positivity theorem for
+    polynomials with nonnegative real part on the distinguished boundary
+    evaluated at commuting finite-dimensional contractions, a
+    Carathéodory-Parseval 2*sqrt(n) slice estimate for the n >= 13 tail, and
+    a certified degree-12 matrix-cube certificate lifted to exact rational
+    weights.
   authors:
     - "G. Du"
   license: "CC-BY-NC-SA-4.0"
@@ -50,33 +38,26 @@ sources:
     relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
-      Substantive mathematical source for the commuting-contraction Ando
-      inequality on finite-dimensional Hilbert spaces, formalized in Lean 4.36.0
-      in BidiscBohr/FiniteAndo.lean and BidiscBohr/AndoInequality.lean.
+      Source of the dilation argument in BidiscBohr/FiniteAndo.lean and
+      BidiscBohr/AndoInequality.lean.
   - title: "Kernel decompositions for Schur functions on the polydisk"
     authors:
       - "Greg Knese"
     id: "arXiv:0909.1828"
     type: "paper"
-    location: "https://arxiv.org/abs/0909.1828"
+    location: "https://arxiv.org/abs/0909.1828 (preprint 2009; Complex Anal. Oper. Theory 5 (2011), 1093-1124)"
     relationship: "background"
     author_endorsement: "not-contacted"
-    note: >-
-      Conceptual background and motivation for bidisc Agler-Herglotz SDP
-      relaxations ([Knese2009]). Rather than formalizing an existence theorem
-      for positive Agler kernels, BidiscBohr/AndoInequality.lean,
-      MatrixCubeDuality.lean, and BohrMasterBridge.lean establish real-part
-      positivity for polynomials of commuting contractions directly and deduce
-      the finite-dimensional dual inequality for degree-12 coefficient
-      truncations.
+    note: "Background on kernel decompositions for Schur functions on the polydisk."
   - title: "A theorem concerning power series"
     authors:
       - "Harald Bohr"
+    id: "doi:10.1112/plms/s2-13.1.1"
     type: "paper"
     location: "Proceedings of the London Mathematical Society (2) 13 (1914), 1-5"
     relationship: "background"
     author_endorsement: "not-contacted"
-    note: "Foundational paper introducing the one-variable Bohr radius K_1 = 1/3."
+    note: "Original one-variable Bohr problem (sharp constant K_1 = 1/3 due to F. Wiener, M. Riesz, and I. Schur)."
   - title: "Three radii associated to Schur functions on the polydisk"
     authors:
       - "Greg Knese"
@@ -94,7 +75,7 @@ sources:
     location: "https://doi.org/10.5281/zenodo.24530633"
     relationship: "adapts"
     author_endorsement: "not-contacted"
-    note: "Degree-5 Agler-Herglotz SDP / matrix-cube lower bound K_2 >= 0.3024 ([AF2026], Zenodo, 25 November 2026), whose matrix-cube relaxation is extended to degree 12 here."
+    note: "Degree-5 matrix-cube lower bound K_2 >= 0.3024 ([AF2026])."
   - title: "Certified degree-10 lower bound for the bidisc Bohr radius"
     authors:
       - "Will Kirschenman"
@@ -103,114 +84,107 @@ sources:
     location: "https://github.com/willk30/optimization-certificates/tree/c1ead4cfdde623a57d3a60f8b8abe56337095927/c59-bohr-lower"
     relationship: "adapts"
     author_endorsement: "not-contacted"
-    note: "Degree-10 Agler-Herglotz SDP / matrix-cube lower bound K_2 >= 4192/13843 = 0.302824532254...* ([Kir2026], 26 November 2026), extended to degree 12 with Lean 4.36.0 kernel verification here."
-  - title: "Optimization Problems: Constant 59a (The Bidisc Bohr Radius)"
+    note: >-
+      Degree-10 matrix-cube lower bound K_2 >= 4192/13843* ([Kir2026]), also
+      using the 2*sqrt(n) slice tail bound. No code or certificate data from
+      that repository is reused here.
+  - title: "Optimization Constants in Mathematics: Constant 59a (The Bidisc Bohr Radius)"
     contributors:
+      - name: "Damek Davis"
+        role: "maintainer"
+      - name: "Paata Ivanisvili"
+        role: "maintainer"
       - name: "Terence Tao"
         role: "maintainer"
     id: "https://teorth.github.io/optimizationproblems/constants/59a.html"
     type: "other"
     location: "https://github.com/teorth/optimizationproblems/blob/main/constants/59a.md"
     relationship: "background"
-    note: "Public problem table cataloging certified bounds on the bidisc Bohr radius C_59a."
+    note: "Problem definition and table of reported bounds on C_59 := K_2 (entry 59a)."
 
 related_formalizations: []
 
 status:
   scope: >-
-    Complete unconditional formal proof of
-    Optim.BohrRadius.c59a_bidisc_bohr_lower_bound on Mathlib v4.36.0 using only
-    [propext, Classical.choice, Quot.sound], with zero sorry in the proof
-    development (excluding the Comparator placeholder in Challenge.lean) and
-    zero native_decide.
+    Proves Optim.BohrRadius.c59a_bidisc_bohr_lower_bound on Mathlib v4.36.0.
+    The sorry_count of 0 excludes the deliberate Comparator placeholder in
+    Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
     - "propext"
-    - "Quot.sound"
     - "Classical.choice"
+    - "Quot.sound"
   main_results:
     - declaration: "Optim.BohrRadius.c59a_bidisc_bohr_lower_bound"
       file: "Solution.lean"
       sorry_count: 0
       axioms:
         - "propext"
-        - "Quot.sound"
         - "Classical.choice"
+        - "Quot.sound"
       comparator_config: "comparator.json"
 
 automation:
   methods:
     - method: "agent"
       prompting_notes: >-
-        Offline numerical semidefinite programming and integer factorization
-        scripts constructed the degree-12 Agler-Herglotz dual matrices,
-        low-rank Gram factors, and 22 sharded base-2^76 Kronecker-packed
-        integer certificate leaves under BidiscBohr/Cert/*.lean (outside the
-        trusted base; packed integer identities and bounds using rounded
-        first-row/column weights are checked via decide +kernel, after which
-        CertFinalBridge.lean replaces those weights with exact rational values
-        at 2101/6938 and applies certified rounding margins to preserve matrix
-        error bounds and strict residual dominance). AI assistance drafted and
-        structured the Lean 4.36.0 formalization of the Schur-to-Herglotz
-        reduction, Newman slice bound, commuting-contraction Ando inequality
-        and real-part positivity matrix-cube dual inequality, Newman tail
-        bound, and Kronecker soundness bridge (using
-        decide +kernel, decide, ring, linarith, nlinarith, field_simp, omega,
-        norm_num, positivity, and simp).
+        Offline numerical SDP and integer factorization scripts produced the
+        degree-12 certificate tables checked in Lean (search scripts not
+        included). AI tools assisted with drafting and structuring the Lean
+        analytic formalization and soundness bridge.
 
 fidelity:
   divergences: >-
-    Challenge.lean defines
-    unitBidisc, IsSchur, HasBidiscCoefficients, finiteMajorant,
-    IsBohrAdmissible, and bohrRadius directly over C and R using standard
-    Mathlib analyticity and infinite-sum definitions. Rather than leaving commuting-contraction positivity, the finite-dimensional
-    dual inequality for degree-12 coefficient truncations, or Newman's slice
-    estimate external, every analytic and matrix-cube step entering the proof
-    is proved unconditionally in Lean 4.36.0 (no external Agler kernel existence
-    theorem is assumed or formalized).
-    Limitation: this formalization establishes the lower bound K_2 >= 2101/6938
-    and does not establish an upper bound on K_2 or compute its exact value.
+    Compared to the informal definition of C_59 := K_2 on
+    teorth/optimizationproblems constants/59a.md: (1) IsSchur requires
+    AnalyticOn on the open unit bidisc with ||f|| <= 1 (closed unit disc; this
+    admits unimodular constant functions, whose majorant equals 1, so the
+    constant is unchanged); (2) HasBidiscCoefficients supplies a local Taylor
+    expansion as an explicit hypothesis rather than exporting a general
+    existence theorem for bidisc Taylor expansions; (3) finiteMajorant bounds
+    every finite square partial sum j, k <= N (equivalent to the infinite
+    absolute sum for nonnegative terms); (4) bohrRadius is defined as
+    sSup (insert 0 ...) over positive radii 0 < radius, bounded above by 1 via
+    f(z, w) = z.
 
 review:
   status: "unreviewed"
-  notes: >-
-    Builds cleanly under Lean 4.36.0 and Mathlib v4.36.0 with standard axioms
-    [propext, Classical.choice, Quot.sound] only. No independent human or
-    third-party referee report accompanies this formalization.
+  notes: "No independent referee report is included."
 
 alignment:
   namespace: "Optim.BohrRadius"
   statements:
-    - source: "Unconditional bidisc Bohr radius lower bound K_2 >= 2101/6938 (C_59a)"
+    - source: "Bidisc Bohr radius lower bound K_2 >= 2101/6938 (C_59, entry 59a)"
       lean: "Optim.BohrRadius.c59a_bidisc_bohr_lower_bound"
       module: "Solution"
       status: "proved"
-      note: "Proves BddAbove of the admissible set, universal admissibility IsBohrAdmissible (2101 / 6938), and 2101 / 6938 <= bohrRadius."
-    - source: "Newman 2*sqrt(n) homogeneous polynomial l_1 slice estimate"
+      note: "Proves BddAbove of the admissible set, IsBohrAdmissible (2101/6938), and 2101/6938 <= bohrRadius."
+    - source: "Homogeneous polynomial 2*sqrt(n) l_1 slice bound"
       lean: "Optim.BohrRadius.herglotz_l1_le_two_sqrt"
       module: "BidiscBohr.BohrReduction"
       status: "proved"
-      note: "Formalizes Caratheodory slice bounds and discrete Parseval on roots of unity (via BidiscBohr.RootsOfUnity.newman_l1_le_two_sqrt) to obtain ||H_n||_1 <= 2*sqrt(n)."
-    - source: "Real-part nonnegativity for polynomials of commuting contractions (finite-dimensional Ando)"
+      note: "Combines Carathéodory slice bounds with discrete Parseval (Optim.BohrRadius.newman_l1_le_two_sqrt in BidiscBohr/RootsOfUnity.lean)."
+    - source: "Andô-type real-part positivity on commuting finite-dimensional contractions"
       lean: "Optim.BohrRadius.ando_poly_re_nonneg"
       module: "BidiscBohr.AndoInequality"
       status: "proved"
-      note: "Formalizes finite-dimensional Ando (1963) and real-part nonnegativity for polynomials of commuting contractions, yielding the finite-dimensional dual inequality."
-    - source: "Exact Newman degree-13 tail bound <= 18928376164 / 10^16"
+      note: "If a polynomial has nonnegative real part on the distinguished boundary |z| = |w| = 1 of the bidisc, its evaluation at two commuting finite-dimensional contractions has nonnegative real part."
+    - source: "Certified tail upper bound for n >= 13 (<= 18928376164 / 10^16)"
       lean: "Optim.BohrRadius.newman_tail_le_c59a"
       module: "BidiscBohr.NewmanTailCert"
       status: "proved"
-      note: "Certifies 28 integer square-root upper bounds (13 <= n <= 40) and geometric remainder (n >= 41) for r = 2101/6938."
-    - source: "Degree-12 sharded Kronecker-packed Agler-SDP kernel certificate and discharge"
+      note: "Proves every finite partial sum for 13 <= n <= L is at most 18928376164/10^16 at r = 2101/6938."
+    - source: "Degree-12 certificate verification and real-matrix bridge"
       lean: "Optim.BohrRadius.bohrRadius_c59a_certified"
       module: "BidiscBohr.CertAssembly"
       status: "proved"
-      note: "Discharges all 88 coupled 91x91 matrix-cube blocks (22 parallel shards) and strict diagonal dominance of the global 91x91 residual via decide +kernel."
+      note: >-
+        22 shard modules (base-2^76 Kronecker-packed columns for 88 coupled
+        91x91 blocks), MainData.lean, and AssemblyCheck.lean check the integer
+        certificate via decide +kernel; CertGeometry and CertFinalBridge lift
+        the checks to exact rational weights and strict residual diagonal
+        dominance.
 
 acknowledgements: >-
-  Built on Lean 4.36.0 and Mathlib v4.36.0. Adapts the commuting-contraction
-  framework of Ando (1963) and the finite-dimensional matrix-cube relaxation
-  motivated by Knese (2009), building upon prior certified computational
-  studies by Abi-Farah
-  (2026) and Kirschenman (2026).
+  Thanks to the Mathlib community.
