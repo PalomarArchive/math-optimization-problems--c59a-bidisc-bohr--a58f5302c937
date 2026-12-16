@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
+import BidiscBohr.NewmanTailCert
 
 @[expose] public section
 

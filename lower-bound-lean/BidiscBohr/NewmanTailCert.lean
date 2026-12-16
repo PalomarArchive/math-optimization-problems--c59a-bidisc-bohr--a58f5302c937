@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.NormNum
+import BidiscBohr.RootsOfUnity
 
 @[expose] public section
 

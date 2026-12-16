@@ -1,6 +1,7 @@
 module
 
 public import BidiscBohr.CertAssembly
+import BidiscBohr
 
 @[expose] public section
 

@@ -12,6 +12,7 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FieldSimp
+import BidiscBohr.Cert.AssemblyCheck
 
 @[expose] public section
 

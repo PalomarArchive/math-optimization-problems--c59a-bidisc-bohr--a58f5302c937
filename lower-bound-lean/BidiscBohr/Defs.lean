@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Complex.Norm
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
 public import Mathlib.Basic.Real.Basic
+import BidiscBohr.KroneckerMatMul
 
 @[expose] public section
 

@@ -1,6 +1,7 @@
 module
 
 public import BidiscBohr.CertParams
+import BidiscBohr.Cert.Pair27
 
 namespace Optim.BohrRadius.Cert.Pair23
 

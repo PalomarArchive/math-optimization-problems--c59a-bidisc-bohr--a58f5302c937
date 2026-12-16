@@ -15,3 +15,4 @@ public import BidiscBohr.CertParams
 public import BidiscBohr.CertGeometry
 public import BidiscBohr.CertSoundness
 public import BidiscBohr.CertFinalBridge
+import BidiscBohr.CertAssembly
