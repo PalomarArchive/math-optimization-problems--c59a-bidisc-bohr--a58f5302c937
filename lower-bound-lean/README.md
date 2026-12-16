@@ -17,6 +17,7 @@ Prior bounds (asterisks `*` mark limited independent verification under `teorth/
 - **G. Knese (2025)** (`[Kne2025]`, *Three radii associated to Schur functions on the polydisk*, Proc. Amer. Math. Soc. Ser. B 12 (2025), no. 5, 48–63, [doi:10.1090/bproc/262](https://doi.org/10.1090/bproc/262)): $K_2 \ge 0.3006$.
 - **B. Abi-Farah (2026)** (`[AF2026]`, Zenodo, 25 Nov 2026, [doi:10.5281/zenodo.24530633](https://doi.org/10.5281/zenodo.24530633)): degree-5 matrix-cube lower bound $K_2 \ge 0.3024$.
 - **W. Kirschenman (2026)** (`[Kir2026]`, 26 Nov 2026, [pinned source](https://github.com/willk30/optimization-certificates/tree/c1ead4cfdde623a57d3a60f8b8abe56337095927/c59-bohr-lower)): degree-10 lower bound $K_2 \ge 4192/13843 = 0.302824532254\ldots^*$.
+- **Stronger unrefereed catalog candidates** (listed on [`teorth/optimizationproblems` entry `59a`](https://teorth.github.io/optimizationproblems/constants/59a.html), not independently checked here): Kawane (15 Dec 2026, $7471/24671 = 0.302825179360\ldots^*$) and Wright (16 Dec 2026, $0.302825198405^*$).
 
 The degree-12 bound $2101/6938$ improves `[Kir2026]` by $47/96042734 \approx 4.89 \times 10^{-7}$ and `[AF2026]` by $1843/4336250 \approx 4.25 \times 10^{-4}$. With truncated degree-12 budget $B = 4294959058 / 2^{32}$ and tail budget $T = 18928376164 / 10^{16}$, Lean proves $B + T \le 1$, with exact rational margin $1 - B - T = 8264491342423 / 327680000000000000000 \approx 2.522 \times 10^{-8}$.
 
@@ -36,7 +37,7 @@ The degree-12 bound $2101/6938$ improves `[Kir2026]` by $47/96042734 \approx 4.8
 
 ## Verification, Scope, and Building
 
-Toolchain: Lean 4.36.0 with Mathlib v4.36.0. Build `Solution` (not `BidiscBohr`) to check the full certificate, as `BidiscBohr.lean` does not import `CertAssembly`.
+Toolchain: Lean 4.36.0 with Mathlib v4.36.0. Build `Solution` to check the main theorem and full certificate (`BidiscBohr.lean` imports `CertAssembly` privately solely to throttle parallel build DAG width and bound peak memory; `Solution.lean` is the Comparator entry point).
 
 - `Solution.lean` and its 65 transitively imported proof modules contain no `sorry` or `native_decide`; `Solution.lean` does not import `Challenge.lean`. `AxiomAudit.lean` prints the axioms of `Optim.BohrRadius.c59a_bidisc_bohr_lower_bound` (`propext`, `Classical.choice`, `Quot.sound`).
 - **Modeling scope**: `HasBidiscCoefficients` supplies a local Taylor expansion as an explicit hypothesis. By multivariable Taylor theory this holds for every Schur function, so the Lean statement is equivalent to the informal definition; that existence theorem is not formalized in Lean (see `formalization.yaml` `fidelity`).

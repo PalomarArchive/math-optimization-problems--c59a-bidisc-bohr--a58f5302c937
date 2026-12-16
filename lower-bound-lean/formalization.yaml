@@ -7,7 +7,10 @@ project:
     We prove in Lean 4 that the Bohr radius of the open unit bidisc satisfies
     K_2 >= 2101/6938 = 0.3028250216... (teorth/optimizationproblems entry 59a,
     denoted C_59), improving the unrefereed degree-10 bound 4192/13843 by
-    ~4.89e-7. The proof combines Andô dilation, a Carathéodory-Parseval
+    ~4.89e-7 (and the unstarred catalog baseline 0.3024 by ~4.25e-4; stronger
+    unrefereed candidate lower bounds 7471/24671* by Kawane and 0.302825198405*
+    by Wright are also listed on catalog entry 59a). The proof combines Andô
+    dilation, a Carathéodory-Parseval
     2*sqrt(n) slice tail estimate for n >= 13, and a degree-12 matrix-cube
     certificate lifted to exact rational weights.
   authors:
